@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { SCALES } from './scales';
-import { useCosmogram, useCurrentScale } from './store';
+import { useCosmogram, useCurrentScale } from './scrollStore';
 
 export default function ScaleHUD() {
   const { scale, index } = useCurrentScale();

@@ -2,12 +2,14 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { SCALES, scaleFromProgress } from './scales';
-import { useCosmogram } from './store';
+import { useCosmogram } from './scrollStore';
 import GalaxyScene from './scenes/GalaxyScene';
 import SolarSystemScene from './scenes/SolarSystemScene';
 import EarthScene from './scenes/EarthScene';
 import CellScene from './scenes/CellScene';
 import DnaScene from './scenes/DnaScene';
+import ScaleHUD from './ScaleHUD';
+import ScrollDriver from './ScrollDriver';
 
 const SCENES = [GalaxyScene, SolarSystemScene, EarthScene, CellScene, DnaScene] as const;
 
@@ -78,17 +80,21 @@ function ActiveScene() {
   return <SceneComponent localT={localT} />;
 }
 
-export default function Cosmogram() {
+export default function CosmogramWorld() {
   return (
-    <Canvas
-      style={{ position: 'fixed', inset: 0 }}
-      dpr={[1, 2]}
-      camera={{ position: [0, 0, 65], fov: 45, near: 0.1, far: 500 }}
-      gl={{ antialias: true, powerPreference: 'high-performance' }}
-    >
-      <BackgroundLerper />
-      <CameraRig />
-      <ActiveScene />
-    </Canvas>
+    <>
+      <Canvas
+        style={{ position: 'fixed', inset: 0 }}
+        dpr={[1, 2]}
+        camera={{ position: [0, 0, 65], fov: 45, near: 0.1, far: 500 }}
+        gl={{ antialias: true, powerPreference: 'high-performance' }}
+      >
+        <BackgroundLerper />
+        <CameraRig />
+        <ActiveScene />
+      </Canvas>
+      <ScaleHUD />
+      <ScrollDriver />
+    </>
   );
 }

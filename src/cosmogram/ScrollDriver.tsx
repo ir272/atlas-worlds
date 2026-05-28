@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useCosmogram } from './store';
+import { useCosmogram } from './scrollStore';
 
 const STEP = 0.0009;
 const KEY_STEP = 0.03;

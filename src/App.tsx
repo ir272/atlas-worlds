@@ -1,13 +1,18 @@
-import Cosmogram from './Cosmogram';
-import ScaleHUD from './ScaleHUD';
-import ScrollDriver from './ScrollDriver';
+import { useApp } from './store';
+import Hub from './Hub';
+import WorldFrame from './WorldFrame';
+import { worldById } from './worlds';
 
 export default function App() {
+  const activeWorld = useApp((s) => s.activeWorld);
+  const def = worldById(activeWorld);
+
+  if (!def) return <Hub />;
+
+  const WorldComponent = def.component;
   return (
-    <>
-      <Cosmogram />
-      <ScaleHUD />
-      <ScrollDriver />
-    </>
+    <WorldFrame>
+      <WorldComponent />
+    </WorldFrame>
   );
 }
