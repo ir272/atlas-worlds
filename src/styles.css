@@ -1,0 +1,229 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,400&family=JetBrains+Mono:wght@300;400;500&display=swap');
+
+:root {
+  color-scheme: dark;
+  --bg: #000;
+  --ink: #f4ecd8;
+  --ink-dim: rgba(244, 236, 216, 0.55);
+  --ink-faint: rgba(244, 236, 216, 0.2);
+  --accent: #ffd28a;
+  --sans: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --serif: 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+canvas {
+  display: block;
+  touch-action: none;
+}
+
+/* HUD */
+.hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  user-select: none;
+}
+
+.hud__brand {
+  position: absolute;
+  top: 28px;
+  left: 32px;
+  font-family: var(--serif);
+  font-size: 22px;
+  letter-spacing: 0.42em;
+  font-weight: 400;
+  color: var(--ink);
+  opacity: 0.9;
+}
+
+.hud__brand small {
+  display: block;
+  font-family: var(--sans);
+  font-size: 9px;
+  letter-spacing: 0.32em;
+  margin-top: 6px;
+  color: var(--ink-dim);
+}
+
+.hud__scale {
+  position: absolute;
+  top: 28px;
+  right: 32px;
+  text-align: right;
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: var(--ink-dim);
+  line-height: 1.7;
+}
+
+.hud__scale .meters {
+  font-family: var(--serif);
+  font-size: 38px;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  font-weight: 300;
+  display: block;
+  margin-bottom: 2px;
+  font-style: italic;
+}
+
+.hud__scale .scene-name {
+  font-size: 11px;
+  letter-spacing: 0.42em;
+  color: var(--accent);
+  margin-top: 8px;
+  display: block;
+}
+
+.hud__caption {
+  position: absolute;
+  left: 32px;
+  bottom: 32px;
+  max-width: 380px;
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--ink);
+  font-style: italic;
+  font-weight: 300;
+}
+
+.hud__caption .label {
+  display: block;
+  font-family: var(--sans);
+  font-style: normal;
+  font-size: 9px;
+  letter-spacing: 0.4em;
+  color: var(--ink-dim);
+  margin-bottom: 10px;
+}
+
+.hud__hint {
+  position: absolute;
+  right: 32px;
+  bottom: 32px;
+  font-family: var(--sans);
+  font-size: 10px;
+  letter-spacing: 0.32em;
+  color: var(--ink-dim);
+  text-align: right;
+  line-height: 1.8;
+}
+
+.hud__hint kbd {
+  font-family: var(--sans);
+  font-size: 10px;
+  border: 1px solid var(--ink-faint);
+  padding: 2px 6px;
+  border-radius: 3px;
+  margin: 0 2px;
+  color: var(--ink);
+}
+
+/* Vertical progress rail */
+.rail {
+  position: absolute;
+  right: 32px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1px;
+  height: 280px;
+  background: var(--ink-faint);
+}
+
+.rail__tick {
+  position: absolute;
+  right: -8px;
+  width: 17px;
+  height: 1px;
+  background: var(--ink-faint);
+  transition: background 600ms ease;
+}
+
+.rail__tick.active {
+  background: var(--accent);
+}
+
+.rail__tick .tick-label {
+  position: absolute;
+  right: 24px;
+  top: -6px;
+  white-space: nowrap;
+  font-family: var(--sans);
+  font-size: 9px;
+  letter-spacing: 0.34em;
+  color: var(--ink-faint);
+  transition: color 400ms ease, opacity 400ms ease;
+}
+
+.rail__tick.active .tick-label {
+  color: var(--accent);
+}
+
+.rail__cursor {
+  position: absolute;
+  right: -5px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 16px var(--accent);
+  transition: top 600ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  margin-top: -5px;
+}
+
+/* Intro overlay (fade out after first scroll) */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: rgba(0, 0, 0, 0.78);
+  display: grid;
+  place-items: center;
+  text-align: center;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 1200ms ease;
+}
+
+.intro.hidden {
+  opacity: 0;
+}
+
+.intro h1 {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: 64px;
+  letter-spacing: 0.32em;
+  margin: 0 0 10px;
+  color: var(--ink);
+}
+
+.intro p {
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0.42em;
+  color: var(--ink-dim);
+  margin: 0;
+}
