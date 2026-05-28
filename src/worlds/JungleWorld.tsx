@@ -63,13 +63,15 @@ function Terrain() {
           }
           void main() {
             float n = noise(vUv * 60.0) * 0.4 + noise(vUv * 16.0) * 0.6;
-            vec3 mossA = vec3(0.06, 0.10, 0.05);
-            vec3 mossB = vec3(0.10, 0.16, 0.08);
+            vec3 mossA = vec3(0.10, 0.20, 0.09);
+            vec3 mossB = vec3(0.16, 0.30, 0.14);
+            vec3 dirt  = vec3(0.22, 0.18, 0.10);
             vec3 col = mix(mossA, mossB, n);
-            // Day fades toward warm; night toward cool
-            float night = 1.0 - smoothstep(0.2, 0.85, abs(uDay - 0.5) * 2.0);
-            col = mix(col * 0.45, col * 1.15, night);
-            // Distance fade to black
+            col = mix(col, dirt, smoothstep(0.7, 0.95, n));
+            // Day brightens; night darkens but stays readable
+            float dayAmt = smoothstep(0.0, 1.0, sin((uDay - 0.25) * 6.2831) * 0.5 + 0.5);
+            col *= mix(0.45, 1.25, dayAmt);
+            // Distance fade
             float r = length(vPos.xy) / 60.0;
             col *= 1.0 - smoothstep(0.55, 1.0, r);
             gl_FragColor = vec4(col, 1.0);
@@ -109,10 +111,10 @@ function generateTrees(seed = 1): TreeInst[] {
       x,
       z,
       scale,
-      trunkColor: new THREE.Color().setHSL(0.07, 0.25, 0.08 + rand() * 0.05),
+      trunkColor: new THREE.Color().setHSL(0.07, 0.35, 0.16 + rand() * 0.08),
       canopyColor: bio
-        ? new THREE.Color().setHSL(0.45, 0.7, 0.55)
-        : new THREE.Color().setHSL(0.27 + rand() * 0.08, 0.45, 0.14 + rand() * 0.06),
+        ? new THREE.Color().setHSL(0.42, 0.75, 0.62)
+        : new THREE.Color().setHSL(0.3 + rand() * 0.06, 0.55, 0.28 + rand() * 0.08),
       bioluminescent: bio,
     });
   }
@@ -326,26 +328,27 @@ function JungleLights() {
   const ambRef = useRef<THREE.AmbientLight>(null!);
   const dayRef = useParamRef('jungle', 'dayTime', 0.55);
   useFrame(() => {
-    const d = dayRef.current; // 0..1 hour
-    const sunPhase = d * Math.PI * 2; // sun cycle
-    const sunHeight = Math.sin(sunPhase); // -1..1
-    const ambIntensity = 0.15 + Math.max(0, sunHeight) * 0.4;
-    const dirIntensity = Math.max(0, sunHeight) * 1.4;
+    const d = dayRef.current; // 0..1, where 0 = midnight, 0.5 = noon
+    const sunPhase = (d - 0.25) * Math.PI * 2;
+    const sunHeight = Math.sin(sunPhase); // -1 at midnight, +1 at noon
+    const day = Math.max(0, sunHeight);
+    const ambIntensity = 0.35 + day * 0.55;
+    const dirIntensity = day * 1.8 + 0.15;
     if (ambRef.current) {
       ambRef.current.intensity = ambIntensity;
-      ambRef.current.color.setHSL(0.55 - sunHeight * 0.1, 0.4, 0.6);
+      ambRef.current.color.setHSL(0.32 + (1 - day) * 0.2, 0.4, 0.55);
     }
     if (dirRef.current) {
       dirRef.current.intensity = dirIntensity;
-      dirRef.current.position.set(Math.cos(sunPhase) * 8, Math.max(2, sunHeight * 10), Math.sin(sunPhase) * 4);
-      dirRef.current.color.setHSL(0.07 + (1 - Math.max(0, sunHeight)) * 0.04, 0.4, 0.6);
+      dirRef.current.position.set(Math.cos(sunPhase) * 8, Math.max(3, sunHeight * 12), Math.sin(sunPhase) * 4);
+      dirRef.current.color.setHSL(0.08 + (1 - day) * 0.05, 0.45, 0.58);
     }
   });
   return (
     <>
-      <ambientLight ref={ambRef} intensity={0.3} color="#446a8c" />
-      <directionalLight ref={dirRef} intensity={1.2} position={[8, 12, 4]} color="#fff5d0" />
-      <hemisphereLight args={['#2a3d54', '#0a0c08', 0.45]} />
+      <ambientLight ref={ambRef} intensity={0.6} color="#7da18a" />
+      <directionalLight ref={dirRef} intensity={1.4} position={[8, 12, 4]} color="#fff0c8" />
+      <hemisphereLight args={['#7ec698', '#1a1f12', 0.6]} />
     </>
   );
 }
@@ -372,9 +375,9 @@ export default function JungleWorld() {
       dpr={[1, 2]}
       camera={{ position: [0, 7, 18], fov: 50, near: 0.1, far: 200 }}
       gl={{ antialias: true }}
-      onCreated={({ gl }) => gl.setClearColor('#070b08', 1)}
+      onCreated={({ gl }) => gl.setClearColor('#0d1a12', 1)}
     >
-      <fog attach="fog" args={['#070b08', 16, 50]} />
+      <fog attach="fog" args={['#0d1a12', 24, 60]} />
       <JungleCamera />
       <JungleLights />
       <Terrain />
