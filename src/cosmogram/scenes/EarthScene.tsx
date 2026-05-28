@@ -7,6 +7,7 @@ import {
   earthFragment,
   earthVertex,
 } from '../shaders/atmosphere';
+import { useApp } from '../../store';
 
 const SUN_DIR = new THREE.Vector3(1.2, 0.55, 0.8).normalize();
 
@@ -73,7 +74,25 @@ export default function EarthScene({ localT }: { localT: number }) {
       <directionalLight position={SUN_DIR.toArray()} intensity={1.6} color="#fff4d6" />
 
       {/* Earth surface */}
-      <mesh ref={earthRef}>
+      <mesh
+        ref={earthRef}
+        onClick={(e) => {
+          e.stopPropagation();
+          useApp.getState().setInspect({
+            world: 'cosmogram',
+            subtitle: 'OUR PLANET',
+            title: 'Earth',
+            body:
+              'A spinning ball of iron, silicate, water, and air. Three-quarters of its surface is ocean. The atmosphere — the rim glow you see — is 100 km thick. That is the entire breathable layer protecting every life form ever known.',
+            facts: [
+              { label: 'Diameter', value: '12 742 km' },
+              { label: 'Atmosphere', value: '~ 100 km thick' },
+              { label: 'Surface water', value: '71%' },
+              { label: 'Magnetic field', value: '~ 25 – 65 µT' },
+            ],
+          });
+        }}
+      >
         <sphereGeometry args={[2.0, 96, 96]} />
         <shaderMaterial
           ref={earthMat}

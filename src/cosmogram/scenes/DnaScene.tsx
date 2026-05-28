@@ -1,6 +1,7 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { useApp } from '../../store';
 
 const HELIX_TURNS = 3.5;
 const HELIX_HEIGHT = 8;
@@ -160,6 +161,29 @@ export default function DnaScene({ localT }: { localT: number }) {
       <SugarBeads offset={0} color="#88c4ff" />
       <SugarBeads offset={Math.PI} color="#ffb5d1" />
       <BasePairs />
+
+      {/* Click target — invisible cylinder wraps the helix */}
+      <mesh
+        onClick={(e) => {
+          e.stopPropagation();
+          useApp.getState().setInspect({
+            world: 'cosmogram',
+            subtitle: 'DOUBLE HELIX',
+            title: 'DNA — deoxyribonucleic acid',
+            body:
+              'Two sugar-phosphate backbones, antiparallel, wound into a right-handed helix and held together by base pairs: adenine with thymine, guanine with cytosine. The information density is around two bits per base pair — and the entire human genome fits in less than a gram of material.',
+            facts: [
+              { label: 'Width', value: '2 nm' },
+              { label: 'Pitch', value: '3.4 nm per turn' },
+              { label: 'Base pairs per turn', value: '~ 10.5' },
+              { label: 'Genome size (human)', value: '3.2 × 10⁹ bp' },
+            ],
+          });
+        }}
+      >
+        <cylinderGeometry args={[1.4, 1.4, 9, 12, 1, true]} />
+        <meshBasicMaterial transparent opacity={0} side={THREE.DoubleSide} />
+      </mesh>
     </group>
   );
 }

@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { galaxyCoreFragment, galaxyCoreVertex } from '../shaders/galaxyCore';
+import { useApp } from '../../store';
 
 const STAR_COUNT = 25_000;
 const ARMS = 4;
@@ -146,7 +147,25 @@ export default function GalaxyScene({ localT }: { localT: number }) {
       </points>
 
       {/* Galactic core sprite */}
-      <mesh position={[0, 0, 0]} scale={1 + localT * 0.5}>
+      <mesh
+        position={[0, 0, 0]}
+        scale={1 + localT * 0.5}
+        onClick={(e) => {
+          e.stopPropagation();
+          useApp.getState().setInspect({
+            world: 'cosmogram',
+            subtitle: 'GALACTIC CORE',
+            title: 'Sagittarius A*',
+            body:
+              'A supermassive black hole sits at the heart of the Milky Way. Its mass is about 4.1 million suns; its Schwarzschild radius would fit inside the orbit of Mercury. Stars at the core orbit it on Keplerian paths — one, called S2, completes a revolution every 16 years.',
+            facts: [
+              { label: 'Distance', value: '~ 26 000 light-years' },
+              { label: 'Mass', value: '4.1 × 10⁶ M☉' },
+              { label: 'Stars in galaxy', value: '~ 200 billion' },
+            ],
+          });
+        }}
+      >
         <planeGeometry args={[22, 22]} />
         <shaderMaterial
           ref={coreMat}

@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { membraneFragment, membraneVertex } from '../shaders/membrane';
+import { useApp } from '../../store';
 
 const MITOCHONDRIA_COUNT = 14;
 
@@ -201,7 +202,25 @@ export default function CellScene({ localT }: { localT: number }) {
       </mesh>
 
       {/* Nucleus */}
-      <mesh ref={nucleus}>
+      <mesh
+        ref={nucleus}
+        onClick={(e) => {
+          e.stopPropagation();
+          useApp.getState().setInspect({
+            world: 'cosmogram',
+            subtitle: 'NUCLEUS',
+            title: 'The library of the cell',
+            body:
+              'Inside this sphere, two metres of double-stranded DNA are coiled into 46 chromosomes. The total instruction set for building a human is 3 billion base pairs long. The same instructions sit in every nucleus of every cell in your body — over 30 trillion copies.',
+            facts: [
+              { label: 'Diameter', value: '~ 6 µm' },
+              { label: 'DNA length', value: '~ 2 metres uncoiled' },
+              { label: 'Chromosomes', value: '46 (human)' },
+              { label: 'Base pairs', value: '~ 3 × 10⁹' },
+            ],
+          });
+        }}
+      >
         <sphereGeometry args={[1.0, 48, 48]} />
         <meshStandardMaterial
           color="#3a2b6a"

@@ -7,6 +7,7 @@ import {
   sunFragment,
   sunVertex,
 } from '../shaders/sunCorona';
+import { useApp } from '../../store';
 
 interface PlanetSpec {
   name: string;
@@ -155,7 +156,24 @@ export default function SolarSystemScene({ localT }: { localT: number }) {
       <StarBackdrop />
 
       {/* Sun */}
-      <mesh>
+      <mesh
+        onClick={(e) => {
+          e.stopPropagation();
+          useApp.getState().setInspect({
+            world: 'cosmogram',
+            subtitle: 'G-TYPE MAIN SEQUENCE',
+            title: 'Sol',
+            body:
+              'A perfectly ordinary star — and our entire ecosystem depends on it. Hydrogen fuses to helium in its core at fifteen million degrees. Every second, four million tonnes of mass become pure light. About one and a half billion of those tonnes worth of energy strike Earth.',
+            facts: [
+              { label: 'Mass', value: '1.989 × 10³⁰ kg' },
+              { label: 'Core temperature', value: '15 × 10⁶ K' },
+              { label: 'Energy output', value: '3.8 × 10²⁶ W' },
+              { label: 'Light reach', value: '8 min 20 s to Earth' },
+            ],
+          });
+        }}
+      >
         <sphereGeometry args={[1.6, 64, 64]} />
         <shaderMaterial
           ref={sunMat}
